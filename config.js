@@ -3,7 +3,7 @@
    ============================================================ */
 window.ES_CONFIG = {
   // لينك الـ Web App بتاع Google Apps Script (هتحطه بعد ما تعمل Deploy)
-  SHEET_URL: "",
+  SHEET_URL: "https://script.google.com/macros/s/AKfycbyE88BKQBlKiTHQjbRzYHBYdv5Sioe4gzYUQQoP5maObh2tnZzBk6QENPkHC7GKoQ9F3A/exec",
 
   // عدد الأسئلة في كل محاولة (100 = كل البنك). لو أقل، بيختار عشوائي بنفس نسب السكاشن
   QUESTIONS_PER_ATTEMPT: 100,
