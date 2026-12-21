@@ -70,7 +70,7 @@
     email: '<path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5zm2 .9v.3l8 5.3 8-5.3v-.3zm16 2.7-7.4 4.9a1 1 0 0 1-1.2 0L4 9.1V18h16z"/>'
   };
   (function buildFooter() {
-    $("year").textContent = new Date().getFullYear();
+    
     var links = CFG.LINKS || {}, box = $("socials");
     Object.keys(ICONS).forEach(function (k) {
       var url = links[k];
