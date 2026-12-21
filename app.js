@@ -405,7 +405,7 @@
     st.textContent = "جاري تسجيل نتيجتك..."; st.className = "send-status";
     sendResult(payload).then(function () {
       save(QUEUE_KEY, load(QUEUE_KEY, []).filter(function (x) { return x.uid !== payload.uid; }));
-      st.textContent = "✓ نتيجتك اتسجلت عند المعيد"; st.className = "send-status ok";
+      st.textContent = "✓ نتيجتك اتسجلت عند المهندس أحمد"; st.className = "send-status ok";
     }).catch(function () {
       st.textContent = "النت فاصل — نتيجتك محفوظة وهتتبعت أول ما النت يرجع"; st.className = "send-status bad";
     });
