@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B3A75"/><stop offset="1" stop-color="#1877F2"/></linearGradient>
+    <pattern id="d" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity=".10"/></pattern>
+  </defs>
+  <rect width="1200" height="300" rx="24" fill="url(#g)"/>
+  <rect width="1200" height="300" rx="24" fill="url(#d)"/>
+  <circle cx="1080" cy="40" r="150" fill="#ffffff" opacity=".06"/>
+  <circle cx="1130" cy="270" r="90" fill="#ffffff" opacity=".05"/>
+  <rect x="70" y="84" width="96" height="96" rx="48" fill="#ffffff"/>
+  <text x="118" y="146" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="38" font-weight="700" fill="#1877F2">ES</text>
+  <text x="196" y="122" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="46" font-weight="700" fill="#ffffff">Expert Systems Exam</text>
+  <text x="198" y="168" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="22" fill="#E8F1FB">Interactive review exam · Sections 1 – 9 · 100 questions</text>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" fill="#ffffff">
+    <rect x="198" y="200" width="170" height="38" rx="19" fill="#ffffff" opacity=".16"/><text x="283" y="225" text-anchor="middle">⏱ Timer per question</text>
+    <rect x="380" y="200" width="160" height="38" rx="19" fill="#ffffff" opacity=".16"/><text x="460" y="225" text-anchor="middle">✓ Instant feedback</text>
+    <rect x="552" y="200" width="150" height="38" rx="19" fill="#ffffff" opacity=".16"/><text x="627" y="225" text-anchor="middle">☾ Light / Dark</text>
+    <rect x="714" y="200" width="170" height="38" rx="19" fill="#ffffff" opacity=".16"/><text x="799" y="225" text-anchor="middle">▦ Results to Sheets</text>
+  </g>
+  <text x="1130" y="275" text-anchor="end" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="18" fill="#E8F1FB">by Eng. Ahmed Rezk</text>
+</svg>
