@@ -474,7 +474,7 @@
   // confetti
   function confetti() {
     var cv = $("confetti"), ctx = cv.getContext("2d"), W = cv.width = cv.offsetWidth, H = cv.height = cv.offsetHeight;
-    var cols = ["#41A7F0", "#2589DC", "#0034AD", "#22C55E", "#FBBF24", "#F472B6"], ps = [];
+    var cols = ["#1877F2", "#4599FF", "#0A66C2", "#22C55E", "#FBBF24", "#F472B6"], ps = [];
     for (var i = 0; i < 140; i++) ps.push({ x: Math.random() * W, y: -20 - Math.random() * H * .5, r: 4 + Math.random() * 5, c: cols[i % cols.length], vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, a: Math.random() * 6 });
     var frames = 0;
     (function draw() {

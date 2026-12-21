@@ -11,9 +11,8 @@
  */
 
 var SHEET_NAME = "Results";
-var HEADERS = ["Timestamp", "Name", "Student ID", "Attempt", "Score", "Total", "Percent %",
-  "Duration", "Answered", "Timeouts", "Tab switches", "Status", "Per section", "Wrong question IDs",
-  "Device", "Started at", "Finished at", "UID"];
+var HEADERS = ["Time", "Name", "Student ID", "Attempt", "Score", "Percent %",
+  "Duration", "Tab switches", "Per section", "UID"];
 
 function getSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -21,8 +20,9 @@ function getSheet_() {
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);
     sh.appendRow(HEADERS);
-    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#4f46e5").setFontColor("#ffffff");
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#1877F2").setFontColor("#ffffff");
     sh.setFrozenRows(1);
+    sh.hideColumns(HEADERS.length); // UID: used only to ignore duplicate sends
     sh.getRange("C:C").setNumberFormat("@");
   }
   return sh;
@@ -58,12 +58,11 @@ function doPost(e) {
       for (var i = 0; i < uids.length; i++) if (uids[i][0] === p.uid) return json_({ ok: true, dup: true });
     }
     var attempt = countAttempts_(sh, p.id) + 1; // server-side attempt number
-    sh.appendRow([new Date(), p.name, String(p.id), attempt, p.score, p.total, p.percent,
-      p.duration, p.answered, p.timeouts, p.tabSwitches, p.status, p.perSection, p.wrong,
-      p.device, p.startedAt, p.finishedAt, p.uid]);
+    sh.appendRow([new Date(), p.name, String(p.id), attempt, "'" + p.score + "/" + p.total, p.percent,
+      p.duration, p.tabSwitches, p.perSection, p.uid]);
     var row = sh.getLastRow();
     if (attempt > 1) sh.getRange(row, 4).setBackground("#fff3cd");
-    if (p.tabSwitches >= 3) sh.getRange(row, 11).setBackground("#f8d7da");
+    if (p.tabSwitches >= 3) sh.getRange(row, 8).setBackground("#f8d7da");
     return json_({ ok: true, attempt: attempt });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -91,9 +90,9 @@ function sendDailySummary() {
   var since = new Date(Date.now() - 24 * 3600 * 1000);
   var today = rows.filter(function (r) { return r[0] >= since; });
   if (!today.length) return;
-  var avg = today.reduce(function (s, r) { return s + Number(r[6]); }, 0) / today.length;
+  var avg = today.reduce(function (s, r) { return s + Number(r[5]); }, 0) / today.length;
   var lines = today.map(function (r) {
-    return r[1] + " (" + r[2] + ") — " + r[4] + "/" + r[5] + " — attempt " + r[3] + (r[10] >= 3 ? " — tab switches: " + r[10] : "");
+    return r[1] + " (" + r[2] + ") — " + r[4] + " — attempt " + r[3] + (r[7] >= 3 ? " — tab switches: " + r[7] : "");
   });
   MailApp.sendEmail(Session.getActiveUser().getEmail(),
     "Expert Systems Exam — " + today.length + " attempts today (avg " + avg.toFixed(1) + "%)",
