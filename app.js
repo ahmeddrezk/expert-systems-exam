@@ -423,7 +423,7 @@
     var grade = pct >= 85 ? "ممتاز 🏆" : pct >= 75 ? "جيد جداً 🌟" : pct >= 65 ? "جيد 👍" : pct >= 50 ? "مقبول 🙂" : "محتاج مراجعة 📚";
     $("resGrade").textContent = grade;
     var C = 326.7, ring = $("resRing");
-    ring.style.stroke = pct >= 75 ? "var(--ok)" : pct >= 50 ? "var(--primary)" : "var(--bad)";
+    ring.style.stroke = pct >= 75 ? "var(--ok)" : pct >= 50 ? "var(--primary-text)" : "var(--bad)";
     var n = 0, step = Math.max(1, Math.round(pct / 40));
     var anim = setInterval(function () { n = Math.min(pct, n + step); $("resPct").textContent = Math.round(n) + "%"; if (n >= pct) clearInterval(anim); }, 30);
     setTimeout(function () { ring.style.strokeDashoffset = C * (1 - pct / 100); }, 80);
@@ -438,7 +438,7 @@
       d.querySelector(".n").textContent = "S" + k + " · " + SECTION_NAMES[k];
       d.querySelector(".v").textContent = v.r + "/" + v.t;
       var bar = d.querySelector("i");
-      bar.style.background = pc >= 75 ? "var(--ok)" : pc >= 50 ? "var(--primary)" : "var(--bad)";
+      bar.style.background = pc >= 75 ? "var(--ok)" : pc >= 50 ? "var(--primary-text)" : "var(--bad)";
       bars.appendChild(d);
       setTimeout(function () { bar.style.width = pc + "%"; }, 120);
     });
@@ -474,7 +474,7 @@
   // confetti
   function confetti() {
     var cv = $("confetti"), ctx = cv.getContext("2d"), W = cv.width = cv.offsetWidth, H = cv.height = cv.offsetHeight;
-    var cols = ["#0B3A75", "#1F6FC5", "#7FB6F2", "#9CC4F0", "#1D8A3A", "#F6C343"], ps = [];
+    var cols = ["#41A7F0", "#2589DC", "#0034AD", "#22C55E", "#FBBF24", "#F472B6"], ps = [];
     for (var i = 0; i < 140; i++) ps.push({ x: Math.random() * W, y: -20 - Math.random() * H * .5, r: 4 + Math.random() * 5, c: cols[i % cols.length], vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3, a: Math.random() * 6 });
     var frames = 0;
     (function draw() {
