@@ -449,12 +449,15 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden && state && !state.practice && !state.finished && $("screen-quiz").classList.contains("active")) {
       state.tabSwitches++; save(SK(), state);
-      setTimeout(function () { toast("⚠️ خرجت من الصفحة (" + state.tabSwitches + " مرة) — دا بيتسجل", true); }, 300);
+      var n = state.tabSwitches, max = CFG.MAX_EXITS || 5;
+      if (n >= max) { finishAttempt(state, false, true); return; }
+      if (n === max - 1) modal("⚠️ تحذير أخير", "خرجت من صفحة الامتحان " + n + " مرات. لو خرجت مرة كمان الامتحان هيتقفل وهتتسجل درجتك على اللي حليته بس.");
+      else setTimeout(function () { toast("⚠️ خرجت من صفحة الامتحان (" + n + " من " + max + ") ودا بيتسجل", true); }, 300);
     }
   });
 
   // ---------- result ----------
-  function finishAttempt(s, abandoned) {
+  function finishAttempt(s, abandoned, closed) {
     clearInterval(tick);
     s.finished = true; s.ended = Date.now();
     var total = s.list.length, answered = Object.keys(s.answers).length;
@@ -469,7 +472,7 @@
     var payload = {
       uid: s.uid, exam: EXAMS[s.mode || "sec"].label, name: s.name, id: s.id, attempt: s.attempt, score: s.score, total: total,
       percent: Math.round(s.score / total * 1000) / 10, durationSec: durSec, duration: fmtTime(durSec),
-      answered: answered, timeouts: timeouts, tabSwitches: s.tabSwitches, status: abandoned ? "لم يكمل" : "مكتمل",
+      answered: answered, timeouts: timeouts, tabSwitches: s.tabSwitches, status: closed ? "اتقفل: خرج " + s.tabSwitches + " مرات" : abandoned ? "لم يكمل" : "مكتمل",
       perSection: Object.keys(per).map(function (k) { return EX.unit + k + ": " + per[k].r + "/" + per[k].t; }).join(" | "),
       wrong: wrongIds.join(","), device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop",
       startedAt: new Date(s.started).toISOString(), finishedAt: new Date(s.ended).toISOString()
@@ -479,6 +482,8 @@
     localStorage.removeItem(STATE_KEY);
     if (abandoned) { flushQueue(); return; }
     renderResult(s, payload, per, wrongIds);
+    $("closedNote").classList.toggle("hidden", !closed);
+    if (closed) modal("الامتحان اتقفل", "خرجت من صفحة الامتحان " + s.tabSwitches + " مرات، فالامتحان اتقفل. درجتك اتحسبت على الأسئلة اللي حليتها، والباقي اتحسب غلط.");
     var st = $("sendStatus");
     if (!CFG.SHEET_URL) { st.textContent = ""; st.className = "send-status"; return; }
     st.textContent = "جاري تسجيل نتيجتك..."; st.className = "send-status";
@@ -625,6 +630,13 @@
   $("pdAgain").addEventListener("click", function () { renderPractice(); show("practice"); });
   $("pdHome").addEventListener("click", function () { show("home"); });
 
+  // ---------- modal ----------
+  function modal(title, text) {
+    $("mTitle").textContent = title; $("mText").textContent = text;
+    $("modal").classList.remove("hidden"); setTimeout(function () { $("mOk").focus(); }, 50);
+  }
+  $("mOk").addEventListener("click", function () { $("modal").classList.add("hidden"); });
+
   // confetti
   function confetti() {
     var cv = $("confetti"), ctx = cv.getContext("2d"), W = cv.width = cv.offsetWidth, H = cv.height = cv.offsetHeight;
@@ -640,6 +652,6 @@
 
   // warn before leaving mid-exam
   window.addEventListener("beforeunload", function (e) {
-    if (state && !state.finished && $("screen-quiz").classList.contains("active")) { e.preventDefault(); e.returnValue = ""; }
+    if (state && !state.practice && !state.finished && $("screen-quiz").classList.contains("active")) { e.preventDefault(); e.returnValue = ""; }
   });
 })();

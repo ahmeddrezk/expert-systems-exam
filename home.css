@@ -61,3 +61,21 @@
 .pd-ic{font-size:2.6rem}
 .res-grid.three{grid-template-columns:repeat(3,1fr)}
 #pdUnit{margin-bottom:14px}
+/* modal + closed note */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(5,15,35,.55)}
+.m-box{background:var(--card);border-radius:16px;padding:24px;max-width:400px;width:100%;text-align:right;border:1px solid var(--border)}
+.m-box h3{margin:0 0 8px;font-size:1.2rem}
+.m-box p{color:var(--text);margin-bottom:18px;line-height:1.8}
+.closed-note{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:.92rem}
+/* how-to guide */
+.guide{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.guide summary{cursor:pointer;padding:15px 18px;font-weight:700;color:var(--primary-text);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"+";font-size:1.3rem;line-height:1}
+.guide[open] summary::after{content:"−"}
+.guide summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.g-items{padding:0 18px 16px;display:grid;gap:12px}
+.g-items div{border-top:1px solid var(--border);padding-top:12px}
+.g-items b{color:var(--heading)}
+.g-items p{color:var(--muted);font-size:.92rem;margin-top:4px;line-height:1.8}
+.rules li.warn-li{background:var(--bad-soft);border-color:transparent}

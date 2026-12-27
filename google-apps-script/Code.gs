@@ -13,7 +13,7 @@
 // كل امتحان ليه تاب لوحده في الشيت: "Lectures" و "Sections"
 var EXAM_SHEETS = { Lectures: "Lectures", Sections: "Sections" };
 var HEADERS = ["Time", "Name", "Student ID", "Attempt", "Score", "Percent %",
-  "Duration", "Tab switches", "Per section / lecture", "UID"];
+  "Duration", "Tab switches", "Per section / lecture", "Status", "UID"];
 
 function getSheet_(exam) {
   var name = EXAM_SHEETS[exam] || "Sections";
@@ -61,10 +61,11 @@ function doPost(e) {
     }
     var attempt = countAttempts_(sh, p.id) + 1; // server-side attempt number
     sh.appendRow([new Date(), p.name, String(p.id), attempt, "'" + p.score + "/" + p.total, p.percent,
-      p.duration, p.tabSwitches, p.perSection, p.uid]);
+      p.duration, p.tabSwitches, p.perSection, p.status || "", p.uid]);
     var row = sh.getLastRow();
     if (attempt > 1) sh.getRange(row, 4).setBackground("#fff3cd");
     if (p.tabSwitches >= 3) sh.getRange(row, 8).setBackground("#f8d7da");
+    if (String(p.status || "").indexOf("اتقفل") === 0) sh.getRange(row, 10).setBackground("#f8d7da").setFontColor("#a3241b");
     return json_({ ok: true, attempt: attempt });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
