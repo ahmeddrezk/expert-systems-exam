@@ -116,7 +116,22 @@
   });
 
   // ---------- question selection ----------
-  function pickQuestions() {
+  // questions this student already saw in this exam (so the next attempt brings new ones)
+  var SEEN_KEY = "es_seen_v1";
+  function seenKey(id) { return MODE + ":" + id; }
+  function getSeen(id) { if (!id) return []; var all = load(SEEN_KEY, {}); return all[seenKey(id)] || []; }
+  function addSeen(id, ids) {
+    var all = load(SEEN_KEY, {}), cur = all[seenKey(id)] || [];
+    cur = cur.concat(ids.filter(function (x) { return cur.indexOf(x) < 0; }));
+    if (cur.length >= BANK.length) cur = ids.slice(); // whole bank seen: start a new round
+    all[seenKey(id)] = cur; save(SEEN_KEY, all);
+  }
+  function pickQuestions(studentId) {
+    var seen = getSeen(studentId);
+    function fresh(list) { // unseen first, then seen, each shuffled
+      return shuffle(list.filter(function (q) { return seen.indexOf(q.id) < 0; }))
+        .concat(shuffle(list.filter(function (q) { return seen.indexOf(q.id) > -1; })));
+    }
     var n = Math.min(CFG.QUESTIONS_PER_ATTEMPT || BANK.length, BANK.length), chosen;
     if (n >= BANK.length) chosen = BANK.slice();
     else {
@@ -127,15 +142,18 @@
       var secs = Object.keys(bySec), rem = [];
       secs.forEach(function (s) {
         var exact = bySec[s].length * n / BANK.length, take = Math.floor(exact);
-        chosen = chosen.concat(shuffle(bySec[s].slice()).slice(0, take));
+        chosen = chosen.concat(fresh(bySec[s]).slice(0, take));
         rem.push({ s: s, frac: exact - take, used: take });
       });
       rem.sort(function (a, b) { return b.frac - a.frac; });
       for (var i = 0; chosen.length < n; i++) {
         var r = rem[i % rem.length], pool = bySec[r.s].filter(function (q) { return chosen.indexOf(q) < 0; });
-        if (pool.length) chosen.push(pool[Math.floor(Math.random() * pool.length)]);
+        if (pool.length) chosen.push(fresh(pool)[0]);
       }
     }
+    // swap repeats for unseen questions from any part of the bank
+    var spare = shuffle(BANK.filter(function (q) { return seen.indexOf(q.id) < 0 && chosen.indexOf(q) < 0; }));
+    chosen = chosen.map(function (q) { return seen.indexOf(q.id) > -1 && spare.length ? spare.pop() : q; });
     return shuffle(chosen).map(function (q) {
       var idx = q.options.map(function (_, i) { return i; });
       if (q.type !== "tf") {
@@ -275,7 +293,8 @@
 
   // ---------- quiz ----------
   $("startBtn").addEventListener("click", function () {
-    var list = pickQuestions();
+    var list = pickQuestions(pending.id);
+    addSeen(pending.id, list.map(function (it) { return it.id; }));
     state = {
       uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       name: pending.name, id: pending.id, attempt: pending.attempt, mode: MODE,
