@@ -8,10 +8,20 @@
   var SECTION_NAMES = {
     1: "Prolog Basics", 2: "Propositional Logic", 3: "Predicate Logic",
     4: "Clausal Form", 5: "Knowledge Representation", 6: "Rule-Based Systems",
-    7: "Production Systems & Chaining", 8: "Case-Based Reasoning", 9: "ES Shell & Architecture"
+    7: "Production Systems & Chaining", 8: "Case-Based Reasoning", 9: "ES Shell & Architecture",
+    10: "Prolog Review"
+  };
+  var LECTURE_NAMES = {
+    1: "Introduction to Expert Systems", 2: "Propositional & First-Order Logic", 3: "Predicate Logic & Inference",
+    4: "Knowledge Representation", 5: "Production Rules & Inference", 6: "Forward & Backward Chaining",
+    7: "Case-Based Reasoning", 8: "Expert System Shell"
+  };
+  var EXAMS = {
+    sec: { label: "Sections", ar: "السكاشن", unit: "S", unitAr: "سكشن", unitsAr: "سكاشن", names: SECTION_NAMES },
+    lec: { label: "Lectures", ar: "المحاضرات", unit: "L", unitAr: "محاضرة", unitsAr: "محاضرات", names: LECTURE_NAMES }
   };
   var TYPE_NAMES = { mcq: "MCQ", tf: "True / False", code: "Code / Problem" };
-  var LETTERS = ["A", "B", "C", "D"];
+  var LETTERS = ["A", "B", "C", "D", "E"];
 
   // ---------- helpers ----------
   function $(id) { return document.getElementById(id); }
@@ -47,7 +57,12 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  var BANK = decodeBank(window.ES_DATA);
+  var BANKS = { sec: decodeBank(window.ES_DATA), lec: decodeBank(window.ES_DATA_LEC || window.ES_DATA) };
+  var MODE = "sec", BANK = BANKS.sec, EX = EXAMS.sec;
+  function setMode(m) { MODE = EXAMS[m] ? m : "sec"; BANK = BANKS[MODE]; EX = EXAMS[MODE]; }
+  function unitLabel(n) { return EX.unit + n + " · " + EX.names[n]; }
+  function isRight(q, c) { return c !== null && c !== undefined && (Array.isArray(q.answer) ? q.answer.indexOf(c) > -1 : c === q.answer); }
+  function rightText(q) { return (Array.isArray(q.answer) ? q.answer : [q.answer]).map(function (i) { return q.options[i]; }).join("  /  "); }
   var state = null;   // current attempt
   var tick = null;
 
@@ -124,8 +139,8 @@
     return shuffle(chosen).map(function (q) {
       var idx = q.options.map(function (_, i) { return i; });
       if (q.type !== "tf") {
-        // keep "All of the above"/"None of the above" as last option
-        var fixed = idx.filter(function (i) { return /of the above/i.test(q.options[i]); });
+        // keep "All of the above" / "none of the answers" as last option
+        var fixed = idx.filter(function (i) { return /of the above|none? of the answ/i.test(q.options[i]); });
         var free = shuffle(idx.filter(function (i) { return fixed.indexOf(i) < 0; }));
         idx = free.concat(fixed);
       }
@@ -143,7 +158,7 @@
     if (!CFG.SHEET_URL) return Promise.resolve(null);
     var ctrl = window.AbortController ? new AbortController() : null;
     var to = setTimeout(function () { ctrl && ctrl.abort(); }, 6000);
-    return fetch(CFG.SHEET_URL + "?action=count&id=" + encodeURIComponent(id), { signal: ctrl && ctrl.signal })
+    return fetch(CFG.SHEET_URL + "?action=count&exam=" + EX.label + "&id=" + encodeURIComponent(id), { signal: ctrl && ctrl.signal })
       .then(function (r) { return r.json(); })
       .then(function (j) { clearTimeout(to); return typeof j.count === "number" ? j.count : null; })
       .catch(function () { clearTimeout(to); return null; });
@@ -170,7 +185,7 @@
 
   // ---------- login ----------
   var pending = null; // {name,id,attempt}
-  function localAttempts(id) { return load(HISTORY_KEY, []).filter(function (h) { return h.id === id; }).length; }
+  function localAttempts(id) { return load(HISTORY_KEY, []).filter(function (h) { return h.id === id && (h.mode || "sec") === MODE; }).length; }
 
   $("inId").addEventListener("input", function () {
     var v = toLatinDigits(this.value).replace(/\D/g, "").slice(0, 11);
@@ -208,31 +223,51 @@
     });
   });
   $("backBtn").addEventListener("click", function () { show("login"); });
+  $("homeBtn").addEventListener("click", function () { show("home"); });
+
+  // ---------- home: choose exam ----------
+  function refreshLogin() {
+    var preview = pickQuestions(), units = {};
+    BANK.forEach(function (q) { units[q.s] = 1; });
+    $("statQ").textContent = preview.length;
+    $("statU").textContent = Object.keys(units).length;
+    $("statUL").textContent = EX.unitsAr;
+    $("statT").textContent = "~" + estMinutes(preview);
+    $("examTitle").textContent = EX.ar;
+    $("examBadge").textContent = EX.label + " Exam";
+    $("bankNote").textContent = "من بنك فيه " + BANK.length + " سؤال";
+  }
+  document.querySelectorAll("[data-exam]").forEach(function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.exam); refreshLogin(); show("login"); });
+  });
+  (function () {
+    $("cntSec").textContent = BANKS.sec.length; $("cntLec").textContent = BANKS.lec.length;
+    var per = CFG.QUESTIONS_PER_ATTEMPT || 60;
+    $("perSec").textContent = Math.min(per, BANKS.sec.length); $("perLec").textContent = Math.min(per, BANKS.lec.length);
+    var d = $("driveBtn");
+    if (CFG.LINKS && CFG.LINKS.drive) d.href = CFG.LINKS.drive; else d.classList.add("hidden");
+  })();
 
   // prefill
   $("inName").value = localStorage.getItem("es_last_name") || "";
   $("inId").value = localStorage.getItem("es_last_id") || "";
-  (function () {
-    var preview = pickQuestions();
-    $("statQ").textContent = preview.length;
-    $("statT").textContent = "~" + estMinutes(preview);
-  })();
+  refreshLogin();
 
   // resume
   (function checkResume() {
     var s = load(STATE_KEY, null);
     if (s && !s.finished && s.list && s.cur < s.list.length) {
-      $("resumeInfo").textContent = s.name + " · سؤال " + (s.cur + 1) + " من " + s.list.length;
+      $("resumeInfo").textContent = "امتحان " + EXAMS[s.mode || "sec"].ar + " · " + s.name + " · سؤال " + (s.cur + 1) + " من " + s.list.length;
       $("resumeBox").classList.remove("hidden");
     }
   })();
   $("resumeBtn").addEventListener("click", function () {
-    state = load(STATE_KEY, null); $("resumeBox").classList.add("hidden");
+    state = load(STATE_KEY, null); $("resumeBox").classList.add("hidden"); setMode(state.mode || "sec");
     setupWatermark(); show("quiz"); renderQuestion(true);
   });
   $("discardBtn").addEventListener("click", function () {
     var s = load(STATE_KEY, null);
-    if (s && !s.finished) { s.cur = s.list.length; finishAttempt(s, true); }
+    if (s && !s.finished) { setMode(s.mode || "sec"); s.cur = s.list.length; finishAttempt(s, true); }
     localStorage.removeItem(STATE_KEY); $("resumeBox").classList.add("hidden");
   });
 
@@ -241,7 +276,7 @@
     var list = pickQuestions();
     state = {
       uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      name: pending.name, id: pending.id, attempt: pending.attempt,
+      name: pending.name, id: pending.id, attempt: pending.attempt, mode: MODE,
       list: list, cur: 0, answers: {}, score: 0, started: Date.now(), tabSwitches: 0,
       qStart: null, phase: "answer", finished: false
     };
@@ -262,7 +297,7 @@
     $("qNum").textContent = state.cur + 1; $("qTotal").textContent = total;
     $("liveScore").textContent = state.score;
     $("progressBar").style.width = (state.cur / total * 100) + "%";
-    $("qSection").textContent = "S" + q.s + " · " + SECTION_NAMES[q.s];
+    $("qSection").textContent = unitLabel(q.s);
     $("qType").textContent = TYPE_NAMES[q.type];
     $("qText").textContent = q.q;
     if (q.code) { $("qCode").textContent = q.code; $("qCode").classList.remove("hidden"); }
@@ -312,7 +347,7 @@
     if (state.phase !== "answer") return;
     clearInterval(tick);
     var item = state.list[state.cur], q = bankQ(item.id);
-    var correct = choice !== null && choice === q.answer;
+    var correct = isRight(q, choice);
     state.answers[item.id] = { c: choice, ok: correct, t: Math.round((Date.now() - state.qStart) / 1000) };
     if (correct) state.score++;
     state.phase = "review";
@@ -326,7 +361,7 @@
     var item = state.list[state.cur], q = bankQ(item.id), a = state.answers[item.id];
     document.querySelectorAll(".opt").forEach(function (b) {
       var o = +b.dataset.orig; b.disabled = true; b.classList.remove("sel");
-      if (o === q.answer) b.classList.add("right");
+      if (isRight(q, o)) b.classList.add("right");
       else if (a && o === a.c) b.classList.add("wrong");
       else b.classList.add("dim");
     });
@@ -355,7 +390,7 @@
   // keyboard shortcuts
   document.addEventListener("keydown", function (e) {
     if (!$("screen-quiz").classList.contains("active") || e.ctrlKey || e.metaKey || e.altKey) return;
-    var k = e.key.toUpperCase(), pos = "1234".indexOf(k);
+    var k = e.key.toUpperCase(), pos = "12345".indexOf(k);
     if (pos < 0) pos = LETTERS.indexOf(k);
     var opts = document.querySelectorAll(".opt");
     if (pos > -1 && opts[pos] && state.phase === "answer") { choose(+opts[pos].dataset.orig); e.preventDefault(); }
@@ -388,14 +423,14 @@
     var timeouts = s.list.filter(function (it) { var a = s.answers[it.id]; return a && a.c === null; }).length;
     var durSec = Math.round((s.ended - s.started) / 1000);
     var payload = {
-      uid: s.uid, name: s.name, id: s.id, attempt: s.attempt, score: s.score, total: total,
+      uid: s.uid, exam: EXAMS[s.mode || "sec"].label, name: s.name, id: s.id, attempt: s.attempt, score: s.score, total: total,
       percent: Math.round(s.score / total * 1000) / 10, durationSec: durSec, duration: fmtTime(durSec),
       answered: answered, timeouts: timeouts, tabSwitches: s.tabSwitches, status: abandoned ? "لم يكمل" : "مكتمل",
-      perSection: Object.keys(per).map(function (k) { return "S" + k + ": " + per[k].r + "/" + per[k].t; }).join(" | "),
+      perSection: Object.keys(per).map(function (k) { return EX.unit + k + ": " + per[k].r + "/" + per[k].t; }).join(" | "),
       wrong: wrongIds.join(","), device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop",
       startedAt: new Date(s.started).toISOString(), finishedAt: new Date(s.ended).toISOString()
     };
-    var hist = load(HISTORY_KEY, []); hist.push({ id: s.id, score: s.score, total: total, at: s.ended }); save(HISTORY_KEY, hist);
+    var hist = load(HISTORY_KEY, []); hist.push({ id: s.id, mode: s.mode || "sec", score: s.score, total: total, at: s.ended }); save(HISTORY_KEY, hist);
     var q = load(QUEUE_KEY, []); q.push(payload); save(QUEUE_KEY, q);
     localStorage.removeItem(STATE_KEY);
     if (abandoned) { flushQueue(); return; }
@@ -435,7 +470,7 @@
       if (!weakest || pc < weakest.pc) weakest = { k: k, pc: pc };
       var d = document.createElement("div"); d.className = "sb";
       d.innerHTML = '<span class="n"></span><span class="v"></span><div class="bar"><i></i></div>';
-      d.querySelector(".n").textContent = "S" + k + " · " + SECTION_NAMES[k];
+      d.querySelector(".n").textContent = unitLabel(k);
       d.querySelector(".v").textContent = v.r + "/" + v.t;
       var bar = d.querySelector("i");
       bar.style.background = pc >= 75 ? "var(--ok)" : pc >= 50 ? "var(--primary-text)" : "var(--bad)";
@@ -443,8 +478,10 @@
       setTimeout(function () { bar.style.width = pc + "%"; }, 120);
     });
     $("resTip").textContent = weakest && weakest.pc < 100
-      ? "💡 ركّز في المذاكرة على Section " + weakest.k + " (" + SECTION_NAMES[weakest.k] + ") — دي أقل درجة عندك."
-      : "💯 ما شاء الله! قفلت كل السكاشن.";
+      ? "💡 ركّز في المذاكرة على " + unitLabel(weakest.k) + " — دي أقل درجة عندك."
+      : "💯 ما شاء الله! قفلت كل ال" + EX.unitsAr + ".";
+    $("resExam").textContent = "امتحان " + EX.ar;
+    $("perTitle").textContent = "درجتك في كل " + EX.unitAr;
 
     // review list
     var rl = $("reviewList"); rl.innerHTML = ""; rl.classList.add("hidden");
@@ -454,11 +491,11 @@
       var q = bankQ(id), a = s.answers[id], d = document.createElement("div"); d.className = "rv";
       d.innerHTML = '<span class="chip soft"></span><div class="rq"></div>' + (q.code ? "<pre></pre>" : "") +
         '<div class="ans bad"></div><div class="ans ok"></div><div class="exp"></div>';
-      d.querySelector(".chip").textContent = "S" + q.s + " · " + TYPE_NAMES[q.type];
+      d.querySelector(".chip").textContent = EX.unit + q.s + " · " + TYPE_NAMES[q.type];
       d.querySelector(".rq").textContent = (i + 1) + ". " + q.q;
       if (q.code) d.querySelector("pre").textContent = q.code;
       d.querySelector(".ans.bad").textContent = "✗ Your answer: " + (a && a.c !== null && a.c !== undefined ? q.options[a.c] : "— (no answer)");
-      d.querySelector(".ans.ok").textContent = "✓ Correct: " + q.options[q.answer];
+      d.querySelector(".ans.ok").textContent = "✓ Correct: " + rightText(q);
       d.querySelector(".exp").textContent = q.exp;
       rl.appendChild(d);
     });
@@ -468,7 +505,7 @@
   $("againBtn").addEventListener("click", function () {
     $("inName").value = localStorage.getItem("es_last_name") || "";
     $("inId").value = localStorage.getItem("es_last_id") || "";
-    show("login");
+    show("home");
   });
 
   // confetti

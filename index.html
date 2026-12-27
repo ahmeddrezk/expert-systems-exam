@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expert Systems Exam | Eng. Ahmed Rezk</title>
-<meta name="description" content="امتحان مراجعة شامل لسكاشن مادة نظم خبيرة S1–S9">
+<meta name="description" content="امتحان مراجعة شامل لمادة نظم خبيرة: المحاضرات والسكاشن">
 <meta name="theme-color" content="#1877F2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231877F2'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <div class="logo">ES</div>
     <div>
       <div class="brand-title">Expert Systems</div>
-      <div class="brand-sub">امتحان مراجعة شامل · S1–S9</div>
+      <div class="brand-sub">امتحان مراجعة شامل · محاضرات وسكاشن</div>
     </div>
   </div>
   <button id="themeBtn" class="icon-btn" aria-label="تغيير الوضع" title="لايت / دارك">
@@ -39,15 +39,47 @@
 
 <main id="app">
 
-  <!-- LOGIN -->
-  <section id="screen-login" class="screen active">
+  <!-- HOME: choose exam -->
+  <section id="screen-home" class="screen active">
     <div class="card hero">
-      <div class="hero-badge">Section Exam · Final Review</div>
+      <div class="hero-badge">Expert Systems · Final Review</div>
       <h1>امتحان مراجعة <span class="grad">نظم خبيرة</span></h1>
-      <p class="muted">سجّل بياناتك وابدأ. الأسئلة والاختيارات بتتلخبط في كل محاولة.</p>
+      <p class="muted">اختار هتمتحن في إيه. الأسئلة والاختيارات بتتلخبط في كل محاولة.</p>
+      <div class="exam-choices">
+        <button class="exam-choice" type="button" data-exam="lec">
+          <span class="ec-ico">📘</span>
+          <span class="ec-body"><b>امتحان المحاضرات</b><small>الجزء النظري من محاضرات الدكتور (L1–L8) · <span id="perLec">60</span> سؤال من بنك <span id="cntLec">0</span></small></span>
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <button class="exam-choice" type="button" data-exam="sec">
+          <span class="ec-ico">🧪</span>
+          <span class="ec-body"><b>امتحان السكاشن</b><small>Prolog والمسائل وأسئلة السكاشن (S1–S10) · <span id="perSec">60</span> سؤال من بنك <span id="cntSec">0</span></small></span>
+          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+      <a class="btn ghost drive-btn" id="driveBtn" target="_blank" rel="noopener" href="#">
+        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>ملفات المادة كلها (Google Drive)</span>
+      </a>
+      <div id="resumeBox" class="resume hidden">
+        <div>عندك امتحان مكملتهوش. <b id="resumeInfo"></b></div>
+        <div class="row">
+          <button class="btn primary" id="resumeBtn">كمّل من مكانك</button>
+          <button class="btn ghost" id="discardBtn">ابدأ من جديد</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="screen-login" class="screen">
+    <div class="card hero">
+      <div class="hero-badge" id="examBadge">Sections Exam</div>
+      <h1>امتحان <span class="grad" id="examTitle">السكاشن</span></h1>
+      <p class="muted">سجّل بياناتك وابدأ. <span id="bankNote"></span>، والأسئلة بتتغير في كل محاولة.</p>
       <div class="stats-row">
-        <div class="stat"><b id="statQ">100</b><span>سؤال</span></div>
-        <div class="stat"><b>9</b><span>سكاشن</span></div>
+        <div class="stat"><b id="statQ">60</b><span>سؤال</span></div>
+        <div class="stat"><b id="statU">10</b><span id="statUL">سكاشن</span></div>
         <div class="stat"><b id="statT">~75</b><span>دقيقة</span></div>
       </div>
       <form id="loginForm" novalidate autocomplete="on">
@@ -65,14 +97,8 @@
           <span>متابعة</span>
           <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
+        <button class="btn ghost" type="button" id="homeBtn">رجوع لاختيار الامتحان</button>
       </form>
-      <div id="resumeBox" class="resume hidden">
-        <div>عندك امتحان مكملتهوش. <b id="resumeInfo"></b></div>
-        <div class="row">
-          <button class="btn primary" id="resumeBtn">كمّل من مكانك</button>
-          <button class="btn ghost" id="discardBtn">ابدأ من جديد</button>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -89,7 +115,7 @@
         <li><i>⏭</i><span>مفيش رجوع لسؤال فات، ولو الوقت خلص السؤال بيتحسب غلط.</span></li>
         <li><i>👀</i><span>الخروج من الصفحة أو تغيير التاب بيتسجل وبيوصل للمهندس أحمد.</span></li>
         <li><i>🔄</i><span>لو النت فصل أو عملت Refresh، هتكمّل من نفس السؤال.</span></li>
-        <li><i>⌨️</i><span>على اللابتوب: الأزرار <b>1–4</b> أو <b>A–D</b> للاختيار، و<b>Enter</b> للتأكيد والتالي.</span></li>
+        <li><i>⌨️</i><span>على اللابتوب: الأزرار <b>1–5</b> أو <b>A–E</b> للاختيار، و<b>Enter</b> للتأكيد والتالي.</span></li>
       </ul>
       <div class="row">
         <button class="btn ghost" id="backBtn">رجوع</button>
@@ -102,7 +128,7 @@
   <section id="screen-quiz" class="screen">
     <div class="quiz-head card slim">
       <div class="qh-top">
-        <div class="qh-count"><span>سؤال</span> <b id="qNum">1</b> <span>من</span> <b id="qTotal">100</b></div>
+        <div class="qh-count"><span>سؤال</span> <b id="qNum">1</b> <span>من</span> <b id="qTotal">60</b></div>
         <div class="qh-score" title="الدرجة لحد دلوقتي"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b id="liveScore">0</b></div>
         <div class="timer" id="timer">
           <svg viewBox="0 0 44 44"><circle class="t-bg" cx="22" cy="22" r="19"/><circle class="t-fg" id="timerRing" cx="22" cy="22" r="19"/></svg>
@@ -136,6 +162,7 @@
   <section id="screen-result" class="screen">
     <div class="card result-card">
       <canvas id="confetti" aria-hidden="true"></canvas>
+      <div class="hero-badge" id="resExam"></div>
       <div class="res-name" id="resName"></div>
       <div class="res-ring">
         <svg viewBox="0 0 120 120"><circle class="r-bg" cx="60" cy="60" r="52"/><circle class="r-fg" id="resRing" cx="60" cy="60" r="52"/></svg>
@@ -149,7 +176,7 @@
         <div><span>غلط / وقت خلص</span><b class="bad" id="resWrong">0</b></div>
       </div>
       <div class="send-status" id="sendStatus"></div>
-      <h3>درجتك في كل سكشن</h3>
+      <h3 id="perTitle">درجتك في كل سكشن</h3>
       <div class="sec-bars" id="secBars" dir="ltr"></div>
       <div class="tip" id="resTip"></div>
       <div class="row wrap">

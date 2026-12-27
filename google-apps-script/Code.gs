@@ -10,15 +10,17 @@
  * اختياري: لو عايز إيميل ملخص كل يوم، شغّل الدالة setupDailyEmail مرة واحدة من فوق.
  */
 
-var SHEET_NAME = "Results";
+// كل امتحان ليه تاب لوحده في الشيت: "Lectures" و "Sections"
+var EXAM_SHEETS = { Lectures: "Lectures", Sections: "Sections" };
 var HEADERS = ["Time", "Name", "Student ID", "Attempt", "Score", "Percent %",
-  "Duration", "Tab switches", "Per section", "UID"];
+  "Duration", "Tab switches", "Per section / lecture", "UID"];
 
-function getSheet_() {
+function getSheet_(exam) {
+  var name = EXAM_SHEETS[exam] || "Sections";
   var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(SHEET_NAME);
+  var sh = ss.getSheetByName(name);
   if (!sh) {
-    sh = ss.insertSheet(SHEET_NAME);
+    sh = ss.insertSheet(name);
     sh.appendRow(HEADERS);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight("bold").setBackground("#1877F2").setFontColor("#ffffff");
     sh.setFrozenRows(1);
@@ -40,7 +42,7 @@ function countAttempts_(sh, id) {
 function doGet(e) {
   var out = { ok: true };
   if (e && e.parameter && e.parameter.action === "count") {
-    out.count = countAttempts_(getSheet_(), e.parameter.id || "");
+    out.count = countAttempts_(getSheet_(e.parameter.exam), e.parameter.id || "");
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -50,7 +52,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var p = JSON.parse(e.postData.contents);
-    var sh = getSheet_();
+    var sh = getSheet_(p.exam);
     // ignore duplicates (same attempt sent twice)
     var last = sh.getLastRow();
     if (last >= 2) {
@@ -84,17 +86,20 @@ function setupDailyEmail() {
 }
 
 function sendDailySummary() {
-  var sh = getSheet_(), last = sh.getLastRow();
-  if (last < 2) return;
-  var rows = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
-  var since = new Date(Date.now() - 24 * 3600 * 1000);
-  var today = rows.filter(function (r) { return r[0] >= since; });
-  if (!today.length) return;
-  var avg = today.reduce(function (s, r) { return s + Number(r[5]); }, 0) / today.length;
-  var lines = today.map(function (r) {
-    return r[1] + " (" + r[2] + ") — " + r[4] + " — attempt " + r[3] + (r[7] >= 3 ? " — tab switches: " + r[7] : "");
+  var since = new Date(Date.now() - 24 * 3600 * 1000), lines = [], count = 0, sum = 0;
+  Object.keys(EXAM_SHEETS).forEach(function (exam) {
+    var sh = getSheet_(exam), last = sh.getLastRow();
+    if (last < 2) return;
+    var rows = sh.getRange(2, 1, last - 1, HEADERS.length).getValues().filter(function (r) { return r[0] >= since; });
+    if (!rows.length) return;
+    lines.push("== " + exam + " (" + rows.length + ") ==");
+    rows.forEach(function (r) {
+      count++; sum += Number(r[5]);
+      lines.push(r[1] + " (" + r[2] + ") — " + r[4] + " — attempt " + r[3] + (r[7] >= 3 ? " — tab switches: " + r[7] : ""));
+    });
   });
+  if (!count) return;
   MailApp.sendEmail(Session.getActiveUser().getEmail(),
-    "Expert Systems Exam — " + today.length + " attempts today (avg " + avg.toFixed(1) + "%)",
+    "Expert Systems Exam — " + count + " attempts today (avg " + (sum / count).toFixed(1) + "%)",
     lines.join("\n") + "\n\nSheet: " + SpreadsheetApp.getActiveSpreadsheet().getUrl());
 }

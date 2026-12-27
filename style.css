@@ -208,3 +208,18 @@ form{text-align:right;display:grid;gap:14px}
 [data-theme="light"] .field input{background:#F5F6F7;border-color:#CCD0D5}
 .field input:focus{border-color:var(--primary)!important;background:var(--card-solid)}
 .field input.invalid{border-color:var(--bad)!important}
+
+/* ---------- home: exam choice ---------- */
+.exam-choices{display:grid;gap:12px;margin:22px 0 14px}
+.exam-choice{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:16px 18px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.exam-choice:hover,.exam-choice:focus-visible{border-color:var(--primary);background:var(--primary-soft);outline:none}
+.exam-choice:active{transform:scale(.98)}
+.exam-choice .ec-ico{font-size:1.7rem;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--primary-soft);flex:none}
+.exam-choice .ec-body{flex:1;display:flex;flex-direction:column;gap:3px}
+.exam-choice b{font-size:1.08rem}
+.exam-choice small{color:var(--muted);font-size:.85rem;line-height:1.6}
+.exam-choice svg{width:22px;height:22px;fill:none;stroke:var(--primary-text);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.drive-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none}
+.drive-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#homeBtn{width:100%;margin-top:10px}
+.result-card .hero-badge{margin-bottom:8px}

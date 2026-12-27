@@ -18,8 +18,9 @@
 
 ### 👋 أهلًا بيك
 
-ده امتحان مراجعة تفاعلي لسكاشن مادة **نظم خبيرة (Expert Systems)**، من السكشن 1 للسكشن 9.
-بتسجل اسمك ورقم الطالب، وبتحل **100 سؤال** بتايمر لكل سؤال، وبتعرف الإجابة الصح وشرحها على طول، وفي الآخر بتاخد درجتك بالتفصيل لكل سكشن.
+ده امتحان مراجعة تفاعلي لمادة **نظم خبيرة (Expert Systems)**، وفيه امتحانين تختار منهم:
+**امتحان المحاضرات** (L1–L8) و **امتحان السكاشن** (S1–S10). وفي الصفحة الأولى زرار لكل ملفات المادة على Google Drive.
+بتسجل اسمك ورقم الطالب، وبتحل **60 سؤال** بيتختاروا عشوائي من البنك بتايمر لكل سؤال، وبتعرف الإجابة الصح وشرحها على طول، وفي الآخر بتاخد درجتك بالتفصيل.
 
 **🔗 لينك الامتحان:** https://ahmeddrezk.github.io/expert-systems-exam/
 
@@ -31,31 +32,49 @@
 
 | | |
 | --- | --- |
+| 📘 **Two exams** | Lectures exam (183‑question bank) or Sections exam (255‑question bank), 60 random questions per attempt, spread over every lecture/section. |
 | 🧑‍🎓 **Student login** | Full name and 11‑digit student ID. Every attempt is recorded, and a returning student is told it's their 2nd, 3rd… attempt. |
 | 🔀 **Different every time** | Question order and answer positions are shuffled on each attempt. |
 | ⏱️ **Timer per question** | 30 s for True/False, 45 s for MCQ, 90 s for code and problems. |
 | ✅ **Choose → Confirm → Feedback** | Instant grading with the correct answer and a short explanation in Arabic. |
 | 📊 **Detailed result** | Final grade, a score bar for every section, your weakest section, and a review of every wrong answer. |
 | 🌗 **Light & dark mode** | Remembers your choice. |
-| 📱 **Phone & laptop** | Fully responsive. Keyboard shortcuts on laptop (`1–4` / `A–D`, `Enter`). |
+| 📱 **Phone & laptop** | Fully responsive. Keyboard shortcuts on laptop (`1–5` / `A–E`, `Enter`). |
 | 🔄 **Safe on refresh** | A refresh or a dropped connection resumes from the same question. Results are queued and sent when you're back online. |
 | 🛡️ **Fair play** | No going back, copying and text selection are disabled, and leaving the page is counted. |
-| 📈 **Results in Google Sheets** | Every attempt lands in the instructor's sheet automatically. |
+| 📈 **Results in Google Sheets** | Every attempt lands in the instructor's sheet automatically, with one tab per exam (`Lectures`, `Sections`). |
 
 ## 📚 What's covered
 
+**Lectures exam**
+
+| Lecture | Topic | Qs |
+| :---: | --- | :---: |
+| L1 | Introduction to expert systems | 33 |
+| L2 | Propositional and first‑order logic | 33 |
+| L3 | Predicate logic and inference | 30 |
+| L4 | Knowledge representation and semantic nets | 21 |
+| L5 | Production rules and inference | 16 |
+| L6 | Forward and backward chaining | 18 |
+| L7 | Case‑Based Reasoning | 16 |
+| L8 | Expert system shell | 16 |
+| | **Total** | **183** |
+
+**Sections exam**
+
 | Section | Topic | Qs |
 | :---: | --- | :---: |
-| S1 | Prolog basics: facts, rules, queries | 8 |
-| S2 | Propositional logic and truth tables | 12 |
-| S3 | Predicate logic (∀, ∃, negation) | 12 |
-| S4 | Clausal form, CNF and Skolemization | 12 |
-| S5 | Knowledge representation, backtracking and cut | 12 |
-| S6 | Rule‑based systems and Prolog lists | 12 |
-| S7 | Production systems, forward and backward chaining | 14 |
-| S8 | Case‑Based Reasoning | 10 |
-| S9 | Expert system shell and architecture | 8 |
-| | **Total** | **100** |
+| S1 | Prolog basics: facts, rules, queries | 18 |
+| S2 | Propositional logic and truth tables | 30 |
+| S3 | Predicate logic (∀, ∃, negation) | 25 |
+| S4 | Clausal form, CNF and Skolemization | 22 |
+| S5 | Knowledge representation, backtracking and cut | 28 |
+| S6 | Rule‑based systems and Prolog lists | 27 |
+| S7 | Production systems, forward and backward chaining | 24 |
+| S8 | Case‑Based Reasoning | 17 |
+| S9 | Expert system shell and architecture | 39 |
+| S10 | Prolog review: recursion, lists, cut | 25 |
+| | **Total** | **255** |
 
 ## 📸 Screenshots
 
@@ -91,7 +110,7 @@
 | --- | --- |
 | `index.html`, `style.css`, `app.js` | The site |
 | `config.js` | Settings: Sheet link, number of questions, timers, footer links |
-| `data.js` | The question bank (encoded so answers aren't visible) |
+| `data.js` | The two question banks (encoded so answers aren't visible) |
 | `google-apps-script/Code.gs` | Receives results and writes them to the Sheet |
 
 **1. Results sheet**

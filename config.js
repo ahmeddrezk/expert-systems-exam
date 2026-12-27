@@ -5,8 +5,8 @@ window.ES_CONFIG = {
   // لينك الـ Web App بتاع Google Apps Script (هتحطه بعد ما تعمل Deploy)
   SHEET_URL: "https://script.google.com/macros/s/AKfycbyE88BKQBlKiTHQjbRzYHBYdv5Sioe4gzYUQQoP5maObh2tnZzBk6QENPkHC7GKoQ9F3A/exec",
 
-  // عدد الأسئلة في كل محاولة (100 = كل البنك). لو أقل، بيختار عشوائي بنفس نسب السكاشن
-  QUESTIONS_PER_ATTEMPT: 100,
+  // عدد الأسئلة في كل محاولة (لكل امتحان). بيختار عشوائي بنفس نسب السكاشن / المحاضرات
+  QUESTIONS_PER_ATTEMPT: 60,
 
   // وقت كل نوع سؤال بالثواني
   TIMERS: { tf: 30, mcq: 45, code: 90 },
@@ -16,6 +16,8 @@ window.ES_CONFIG = {
 
   // لينكاتك: سيب أي لينك فاضي "" ومش هيظهر
   LINKS: {
+    // فولدر ملفات المادة (زرار في الصفحة الأولى)
+    drive: "https://drive.google.com/drive/folders/1bTkRRJEnCdMbRKbnAPcaoAMmpVIo2gKt?usp=sharing",
     facebook: "",
     linkedin: "https://www.linkedin.com/in/ahmed-rezk-ramadan",
     github: "https://github.com/ahmeddrezk",
