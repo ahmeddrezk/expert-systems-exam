@@ -50,13 +50,13 @@
       <button class="tile" type="button" data-exam="lec">
         <span class="t-ic lec">📘</span>
         <span class="t-body"><b>امتحان المحاضرات</b><small>الجزء النظري من محاضرات الدكتور (L1–L8)</small>
-          <span class="pill"><span id="perLec">60</span> سؤال · ~<span id="timeLec">45</span> دقيقة</span></span>
+          <span class="pill"><span id="perLec">60</span> سؤال · ساعة واحدة</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
       <button class="tile" type="button" data-exam="sec">
         <span class="t-ic sec">🧪</span>
         <span class="t-body"><b>امتحان السكاشن</b><small>Prolog والمسائل وأسئلة السكاشن (S1–S10)</small>
-          <span class="pill"><span id="perSec">60</span> سؤال · ~<span id="timeSec">60</span> دقيقة</span></span>
+          <span class="pill"><span id="perSec">60</span> سؤال · ساعة واحدة</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
       <button class="tile practice" type="button" id="practiceBtn">
@@ -72,9 +72,9 @@
       <details class="guide">
         <summary>إزاي تستخدم الموقع؟</summary>
         <div class="g-items">
-          <div><b>📘 امتحان المحاضرات و 🧪 امتحان السكاشن</b><p>امتحان بجد باسمك ورقم الطالب. 60 سؤال، وكل سؤال ليه وقت، ودرجتك بتوصل للمهندس أحمد. ممنوع تخرج من الصفحة: في المرة الرابعة بيظهرلك تحذير أخير، وفي المرة الخامسة الامتحان بيتقفل. كل محاولة جديدة بتجيبلك أسئلة غير اللي شفتها.</p></div>
+          <div><b>📘 امتحان المحاضرات و 🧪 امتحان السكاشن</b><p>امتحان بجد باسمك ورقم الطالب. 60 سؤال في ساعة واحدة، ودرجتك بتوصل للمهندس أحمد. ممنوع تخرج من الصفحة: في المرة الرابعة بيظهرلك تحذير أخير، وفي المرة الخامسة الامتحان بيتقفل. كل محاولة جديدة بتجيبلك أسئلة غير اللي شفتها.</p></div>
           <div><b>🌙 تدريب ليلة الامتحان</b><p>مفتوح ومن غير وقت ومن غير تسجيل، ومش بيتحسب عليك. اختار محاضرة أو سكشن أو الكل، وحل براحتك. بعد كل سؤال هتشوف الإجابة والشرح، وأي سؤال تغلط فيه بيرجعلك في الآخر لحد ما تحله صح. تقدر تخرج وترجع تكمّل من مكانك.</p></div>
-          <div><b>📁 ملفات المادة</b><p>كل المحاضرات والسكاشن على Google Drive، للقراية بس.</p></div>
+          <div><b>📁 ملفات المادة</b><p>كل المحاضرات والسكاشن على Google Drive.</p></div>
           <div><b>💡 نصيحة</b><p>ذاكر الأول، وبعدين اتدرب على كل جزء لوحده في التدريب، وفي الآخر ادخل الامتحان تختبر نفسك.</p></div>
         </div>
       </details>
@@ -142,7 +142,7 @@
       <div class="stats-row">
         <div class="stat"><b id="statQ">60</b><span>سؤال</span></div>
         <div class="stat"><b id="statU">10</b><span id="statUL">سكاشن</span></div>
-        <div class="stat"><b id="statT">~75</b><span>دقيقة</span></div>
+        <div class="stat"><b id="statT">60</b><span>دقيقة</span></div>
       </div>
       <form id="loginForm" novalidate autocomplete="on">
         <label class="field">
@@ -172,14 +172,13 @@
       <h2>قبل ما تبدأ</h2>
       <ul class="rules">
         <li><i>📝</i><span>الامتحان فيه <b>60 سؤال</b> بيتختاروا عشوائي ومتوزعين على كل الأجزاء، وترتيب الأسئلة والاختيارات بيتغير كل مرة.</span></li>
-        <li><i>⏱</i><span>كل سؤال ليه وقت لوحده: أسئلة الصح والغلط <b>30 ثانية</b>، الاختيارات <b>45 ثانية</b>، والكود والمسائل <b>90 ثانية</b>.</span></li>
+        <li><i>⏱</i><span>وقت الامتحان كله <b>ساعة واحدة (60 دقيقة)</b>، والعداد اللي فوق بيعدّ تنازلي. لما الوقت يخلص الامتحان بيتقفل، والأسئلة اللي ماتحلتش بتتحسب غلط.</span></li>
         <li><i>✅</i><span>اختار الإجابة وبعدين دوس <b>تأكيد</b>. بعد التأكيد مش هتقدر تغيّر.</span></li>
         <li><i>💡</i><span>بعد كل سؤال هتشوف الإجابة الصح وشرح قصير.</span></li>
-        <li><i>⏭</i><span>مفيش رجوع لسؤال فات، ولو الوقت خلص السؤال بيتحسب غلط.</span></li>
+        <li><i>⏭</i><span>مفيش رجوع لسؤال فات.</span></li>
         <li class="warn-li"><i>🚫</i><span>ممنوع تخرج من صفحة الامتحان. كل مرة تخرج فيها أو تغيّر التاب بتتسجل وبتوصل للمهندس أحمد. في <b>المرة الرابعة</b> هيظهرلك تحذير أخير، وفي <b>المرة الخامسة</b> الامتحان هيتقفل، ودرجتك هتتحسب على اللي حليته بس.</span></li>
         <li><i>🆕</i><span>المحاولات مفتوحة، وكل محاولة جديدة بتجيبلك أسئلة ماشفتهاش قبل كده لحد ما تخلّص البنك كله، وبعدها بيبدأ من الأول. كل محاولة بتتسجل برقمها.</span></li>
         <li><i>🔄</i><span>لو النت فصل أو عملت Refresh، هتكمّل من نفس السؤال.</span></li>
-        <li><i>⌨️</i><span>على اللابتوب: الأزرار <b>1–5</b> أو <b>A–E</b> للاختيار، و<b>Enter</b> للتأكيد والتالي.</span></li>
       </ul>
       <div class="row">
         <button class="btn ghost" id="backBtn">رجوع</button>
@@ -197,7 +196,7 @@
         <div class="qh-score" id="qhScore" title="الدرجة لحد دلوقتي"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b id="liveScore">0</b></div>
         <div class="timer" id="timer">
           <svg viewBox="0 0 44 44"><circle class="t-bg" cx="22" cy="22" r="19"/><circle class="t-fg" id="timerRing" cx="22" cy="22" r="19"/></svg>
-          <b id="timerText">45</b>
+          <b id="timerText">60:00</b>
         </div>
       </div>
       <div class="progress"><div class="progress-bar" id="progressBar"></div></div>

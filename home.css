@@ -79,3 +79,12 @@
 .g-items b{color:var(--heading)}
 .g-items p{color:var(--muted);font-size:.92rem;margin-top:4px;line-height:1.8}
 .rules li.warn-li{background:var(--bad-soft);border-color:transparent}
+/* one exam clock */
+.timer.clock{width:68px;height:68px}
+.timer.clock b{font-size:.92rem;font-family:"IBM Plex Mono",monospace;font-weight:600}
+/* red warnings */
+.modal.danger .m-box{border:2px solid var(--bad);background:var(--card)}
+.modal.danger h3{color:var(--bad)}
+.modal.danger .btn.primary{background:var(--bad)}
+.modal.danger .btn.primary:hover{background:var(--bad);filter:brightness(.92)}
+.toast.bad{background:var(--bad);color:#fff}

@@ -20,7 +20,7 @@
 
 ده امتحان مراجعة تفاعلي لمادة **نظم خبيرة (Expert Systems)**، وفيه امتحانين تختار منهم:
 **امتحان المحاضرات** (L1–L8) و **امتحان السكاشن** (S1–S10). وفي الصفحة الأولى زرار لكل ملفات المادة على Google Drive.
-بتسجل اسمك ورقم الطالب، وبتحل **60 سؤال** بيتختاروا عشوائي من البنك بتايمر لكل سؤال، وبتعرف الإجابة الصح وشرحها على طول، وفي الآخر بتاخد درجتك بالتفصيل.
+بتسجل اسمك ورقم الطالب، وبتحل **60 سؤال** بيتختاروا عشوائي من البنك في ساعة واحدة، وبتعرف الإجابة الصح وشرحها على طول، وفي الآخر بتاخد درجتك بالتفصيل.
 
 **🔗 لينك الامتحان:** https://ahmeddrezk.github.io/expert-systems-exam/
 
@@ -35,13 +35,14 @@
 | 📘 **Two exams** | Lectures exam (180‑question bank) or Sections exam (250‑question bank), 60 random questions per attempt, spread over every lecture/section. |
 | 🧑‍🎓 **Student login** | Full name and 11‑digit student ID. Every attempt is recorded, and a returning student is told it's their 2nd, 3rd… attempt. |
 | 🔀 **Different every time** | Question order and answer positions are shuffled on each attempt. |
-| ⏱️ **Timer per question** | 30 s for True/False, 45 s for MCQ, 90 s for code and problems. |
+| ⏱️ **One hour per exam** | A single 60‑minute countdown for the whole exam. When it ends, unanswered questions count as wrong. |
 | ✅ **Choose → Confirm → Feedback** | Instant grading with the correct answer and a short explanation in Arabic. |
 | 📊 **Detailed result** | Final grade, a score bar for every section, your weakest section, and a review of every wrong answer. |
 | 🌗 **Light & dark mode** | Remembers your choice. |
-| 📱 **Phone & laptop** | Fully responsive. Keyboard shortcuts on laptop (`1–5` / `A–E`, `Enter`). |
+| 📱 **Phone & laptop** | Fully responsive.  |
 | 🔄 **Safe on refresh** | A refresh or a dropped connection resumes from the same question. Results are queued and sent when you're back online. |
-| 🛡️ **Fair play** | No going back, copying and text selection are disabled, and leaving the page is counted. |
+| 🛡️ **Fair play** | No going back, copying is disabled, every exit from the page is logged, a last warning on the 4th exit and the exam closes on the 5th. |
+| 🌙 **Exam‑night practice** | No timer, no login, not recorded. Wrong answers come back until solved; progress is saved. |
 | 📈 **Results in Google Sheets** | Every attempt lands in the instructor's sheet automatically, with one tab per exam (`Lectures`, `Sections`). |
 
 ## 📚 What's covered

@@ -49,8 +49,9 @@
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var toastTimer;
   function toast(msg, warn) {
-    var t = $("toast"); t.textContent = msg; t.className = "toast show" + (warn ? " warn" : "");
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast" + (warn ? " warn" : ""); }, 3200);
+    var cls = warn ? (warn === "bad" ? " bad" : " warn") : "";
+    var t = $("toast"); t.textContent = msg; t.className = "toast show" + cls;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = "toast" + cls; }, 3200);
   }
   function show(screen) {
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
@@ -255,7 +256,7 @@
     $("statQ").textContent = preview.length;
     $("statU").textContent = Object.keys(units).length;
     $("statUL").textContent = EX.unitsAr;
-    $("statT").textContent = "~" + estMinutes(preview);
+    $("statT").textContent = CFG.EXAM_MINUTES || 60;
     $("examTitle").textContent = EX.ar;
     $("examBadge").textContent = EX.label + " Exam";
     $("bankNote").textContent = "من بنك فيه " + BANK.length + " سؤال";
@@ -267,8 +268,7 @@
     var per = CFG.QUESTIONS_PER_ATTEMPT || 60;
     $("cntAll").textContent = BANKS.sec.length + BANKS.lec.length; $("perAll").textContent = per;
     $("perSec").textContent = Math.min(per, BANKS.sec.length); $("perLec").textContent = Math.min(per, BANKS.lec.length);
-    setMode("lec"); $("timeLec").textContent = estMinutes(pickQuestions());
-    setMode("sec"); $("timeSec").textContent = estMinutes(pickQuestions());
+
     var d = $("driveBtn");
     if (CFG.LINKS && CFG.LINKS.drive) d.href = CFG.LINKS.drive; else d.classList.add("hidden");
   })();
@@ -348,25 +348,28 @@
     $("confirmBtn").classList.remove("hidden"); $("nextBtn").classList.add("hidden");
     selected = null; $("confirmBtn").disabled = true;
 
-    var limit = TIMERS[q.type] || 45;
     if (!resuming || !state.qStart || state.phase !== "answer") { state.qStart = Date.now(); state.phase = "answer"; }
     if (state.phase === "answer" && state.answers[item.id]) state.phase = "review";
     save(SK(), state);
+    if (state.practice) { $("timerText").textContent = "∞"; $("timer").className = "timer free"; $("timerRing").style.strokeDashoffset = 0; }
+    else startExamClock();
     if (state.phase === "review") { showFeedback(); return; }
-    if (state.practice) { $("timerText").textContent = "∞"; $("timer").className = "timer free"; $("timerRing").style.strokeDashoffset = 0; return; }
-    startTimer(limit);
   }
 
-  function startTimer(limit) {
-    var ring = $("timerRing"), C = 119.4;
+  // one clock for the whole exam (EXAM_MINUTES)
+  function examMs() { return (CFG.EXAM_MINUTES || 60) * 60000; }
+  function startExamClock() {
+    clearInterval(tick);
+    if (!state.deadline) { state.deadline = state.started + examMs(); save(SK(), state); }
+    var ring = $("timerRing"), C = 119.4, total = examMs();
     function upd() {
-      var left = Math.max(0, limit - Math.floor((Date.now() - state.qStart) / 1000));
-      $("timerText").textContent = left;
-      ring.style.strokeDashoffset = C * (1 - left / limit);
-      $("timer").className = "timer" + (left <= 5 ? " danger" : left <= Math.max(10, limit * 0.25) ? " warn" : "");
-      if (left <= 0) { clearInterval(tick); submitAnswer(null); }
+      var left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      $("timerText").textContent = Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2);
+      ring.style.strokeDashoffset = C * (1 - left * 1000 / total);
+      $("timer").className = "timer clock" + (left <= 60 ? " danger" : left <= 300 ? " warn" : "");
+      if (left <= 0) { clearInterval(tick); finishAttempt(state, false, false, true); }
     }
-    upd(); tick = setInterval(upd, 250);
+    upd(); tick = setInterval(upd, 500);
   }
 
   function choose(orig) {
@@ -413,8 +416,7 @@
     nb.textContent = state.cur + 1 >= state.list.length ? "عرض النتيجة" : "السؤال التالي";
     if (a && !a.ok) $("qCard").classList.add("shake");
     setTimeout(function () { $("qCard").classList.remove("shake"); }, 400);
-    $("timerText").textContent = "✓";
-    $("timer").className = "timer";
+    if (state.practice) { $("timerText").textContent = "✓"; $("timer").className = "timer free"; }
     setTimeout(function () { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
   }
 
@@ -451,13 +453,13 @@
       state.tabSwitches++; save(SK(), state);
       var n = state.tabSwitches, max = CFG.MAX_EXITS || 5;
       if (n >= max) { finishAttempt(state, false, true); return; }
-      if (n === max - 1) modal("⚠️ تحذير أخير", "خرجت من صفحة الامتحان " + n + " مرات. لو خرجت مرة كمان الامتحان هيتقفل وهتتسجل درجتك على اللي حليته بس.");
-      else setTimeout(function () { toast("⚠️ خرجت من صفحة الامتحان (" + n + " من " + max + ") ودا بيتسجل", true); }, 300);
+      if (n === max - 1) modal("⚠️ تحذير أخير", "خرجت من صفحة الامتحان " + n + " مرات. لو خرجت مرة كمان الامتحان هيتقفل وهتتسجل درجتك على اللي حليته بس.", true);
+      else setTimeout(function () { toast("⚠️ خرجت من صفحة الامتحان (" + n + " من " + max + ") ودا بيتسجل", "bad"); }, 300);
     }
   });
 
   // ---------- result ----------
-  function finishAttempt(s, abandoned, closed) {
+  function finishAttempt(s, abandoned, closed, timeUp) {
     clearInterval(tick);
     s.finished = true; s.ended = Date.now();
     var total = s.list.length, answered = Object.keys(s.answers).length;
@@ -472,7 +474,7 @@
     var payload = {
       uid: s.uid, exam: EXAMS[s.mode || "sec"].label, name: s.name, id: s.id, attempt: s.attempt, score: s.score, total: total,
       percent: Math.round(s.score / total * 1000) / 10, durationSec: durSec, duration: fmtTime(durSec),
-      answered: answered, timeouts: timeouts, tabSwitches: s.tabSwitches, status: closed ? "اتقفل: خرج " + s.tabSwitches + " مرات" : abandoned ? "لم يكمل" : "مكتمل",
+      answered: answered, timeouts: timeouts, tabSwitches: s.tabSwitches, status: closed ? "اتقفل: خرج " + s.tabSwitches + " مرات" : timeUp ? "الوقت خلص" : abandoned ? "لم يكمل" : "مكتمل",
       perSection: Object.keys(per).map(function (k) { return EX.unit + k + ": " + per[k].r + "/" + per[k].t; }).join(" | "),
       wrong: wrongIds.join(","), device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Desktop",
       startedAt: new Date(s.started).toISOString(), finishedAt: new Date(s.ended).toISOString()
@@ -483,7 +485,8 @@
     if (abandoned) { flushQueue(); return; }
     renderResult(s, payload, per, wrongIds);
     $("closedNote").classList.toggle("hidden", !closed);
-    if (closed) modal("الامتحان اتقفل", "خرجت من صفحة الامتحان " + s.tabSwitches + " مرات، فالامتحان اتقفل. درجتك اتحسبت على الأسئلة اللي حليتها، والباقي اتحسب غلط.");
+    if (timeUp) modal("الوقت خلص ⏰", "وقت الامتحان (ساعة) خلص. درجتك اتحسبت على الأسئلة اللي حليتها، والباقي اتحسب غلط.", true);
+    if (closed) modal("الامتحان اتقفل", "خرجت من صفحة الامتحان " + s.tabSwitches + " مرات، فالامتحان اتقفل. درجتك اتحسبت على الأسئلة اللي حليتها، والباقي اتحسب غلط.", true);
     var st = $("sendStatus");
     if (!CFG.SHEET_URL) { st.textContent = ""; st.className = "send-status"; return; }
     st.textContent = "جاري تسجيل نتيجتك..."; st.className = "send-status";
@@ -631,8 +634,9 @@
   $("pdHome").addEventListener("click", function () { show("home"); });
 
   // ---------- modal ----------
-  function modal(title, text) {
+  function modal(title, text, danger) {
     $("mTitle").textContent = title; $("mText").textContent = text;
+    $("modal").classList.toggle("danger", !!danger);
     $("modal").classList.remove("hidden"); setTimeout(function () { $("mOk").focus(); }, 50);
   }
   $("mOk").addEventListener("click", function () { $("modal").classList.add("hidden"); });
