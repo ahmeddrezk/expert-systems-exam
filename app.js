@@ -241,9 +241,11 @@
     b.addEventListener("click", function () { setMode(b.dataset.exam); refreshLogin(); show("login"); });
   });
   (function () {
-    $("cntSec").textContent = BANKS.sec.length; $("cntLec").textContent = BANKS.lec.length;
     var per = CFG.QUESTIONS_PER_ATTEMPT || 60;
+    $("cntAll").textContent = BANKS.sec.length + BANKS.lec.length; $("perAll").textContent = per;
     $("perSec").textContent = Math.min(per, BANKS.sec.length); $("perLec").textContent = Math.min(per, BANKS.lec.length);
+    setMode("lec"); $("timeLec").textContent = estMinutes(pickQuestions());
+    setMode("sec"); $("timeSec").textContent = estMinutes(pickQuestions());
     var d = $("driveBtn");
     if (CFG.LINKS && CFG.LINKS.drive) d.href = CFG.LINKS.drive; else d.classList.add("hidden");
   })();

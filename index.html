@@ -9,8 +9,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231877F2'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
 <script>
   // Apply saved theme before paint (no flash)
   (function () {
@@ -41,26 +42,32 @@
 
   <!-- HOME: choose exam -->
   <section id="screen-home" class="screen active">
-    <div class="card hero">
-      <div class="hero-badge">Expert Systems · Final Review</div>
-      <h1>امتحان مراجعة <span class="grad">نظم خبيرة</span></h1>
-      <p class="muted">اختار هتمتحن في إيه. الأسئلة والاختيارات بتتلخبط في كل محاولة.</p>
-      <div class="exam-choices">
-        <button class="exam-choice" type="button" data-exam="lec">
-          <span class="ec-ico">📘</span>
-          <span class="ec-body"><b>امتحان المحاضرات</b><small>الجزء النظري من محاضرات الدكتور (L1–L8) · <span id="perLec">60</span> سؤال من بنك <span id="cntLec">0</span></small></span>
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-        <button class="exam-choice" type="button" data-exam="sec">
-          <span class="ec-ico">🧪</span>
-          <span class="ec-body"><b>امتحان السكاشن</b><small>Prolog والمسائل وأسئلة السكاشن (S1–S10) · <span id="perSec">60</span> سؤال من بنك <span id="cntSec">0</span></small></span>
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-      </div>
-      <a class="btn ghost drive-btn" id="driveBtn" target="_blank" rel="noopener" href="#">
-        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span>ملفات المادة كلها (Google Drive)</span>
+    <div class="home-hd">
+      <h1>امتحان مراجعة نظم خبيرة</h1>
+      <p>اختار هتمتحن في إيه</p>
+    </div>
+    <div class="home-tiles">
+      <button class="tile" type="button" data-exam="lec">
+        <span class="t-ic lec">📘</span>
+        <span class="t-body"><b>امتحان المحاضرات</b><small>الجزء النظري من محاضرات الدكتور (L1–L8)</small>
+          <span class="pill"><span id="perLec">60</span> سؤال · ~<span id="timeLec">45</span> دقيقة</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <button class="tile" type="button" data-exam="sec">
+        <span class="t-ic sec">🧪</span>
+        <span class="t-body"><b>امتحان السكاشن</b><small>Prolog والمسائل وأسئلة السكاشن (S1–S10)</small>
+          <span class="pill"><span id="perSec">60</span> سؤال · ~<span id="timeSec">60</span> دقيقة</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
+      <a class="drive" id="driveBtn" target="_blank" rel="noopener" href="#">
+        <span class="d-ic">📁</span>
+        <span class="t-body"><b>ملفات المادة</b><small>كل المحاضرات والسكاشن على Google Drive</small></span>
       </a>
+      <div class="home-stats">
+        <div><b id="cntAll">430</b><span>سؤال في البنك</span></div>
+        <div><b>18</b><span>محاضرة وسكشن</span></div>
+        <div><b id="perAll">60</b><span>في كل محاولة</span></div>
+      </div>
       <div id="resumeBox" class="resume hidden">
         <div>عندك امتحان مكملتهوش. <b id="resumeInfo"></b></div>
         <div class="row">
