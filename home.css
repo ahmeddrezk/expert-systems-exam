@@ -35,3 +35,9 @@
 .f-name b{color:var(--heading)}
 .socials a{background:transparent;border:1px solid var(--border);color:var(--heading)}
 .socials a:hover{background:transparent;border-color:var(--primary);color:var(--primary-text);transform:none}
+/* light mode footer in site colors */
+[data-theme="light"] .f-card{border-top-color:#C9DDF8}
+[data-theme="light"] .f-name{color:#65676B}
+[data-theme="light"] .f-name b{color:#1877F2}
+[data-theme="light"] .socials a{background:#E7F3FF;border-color:#C9DDF8;color:#1877F2}
+[data-theme="light"] .socials a:hover{background:#1877F2;border-color:#1877F2;color:#fff}
