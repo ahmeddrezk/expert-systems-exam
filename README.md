@@ -32,7 +32,7 @@
 
 | | |
 | --- | --- |
-| 📘 **Two exams** | Lectures exam (183‑question bank) or Sections exam (255‑question bank), 60 random questions per attempt, spread over every lecture/section. |
+| 📘 **Two exams** | Lectures exam (180‑question bank) or Sections exam (250‑question bank), 60 random questions per attempt, spread over every lecture/section. |
 | 🧑‍🎓 **Student login** | Full name and 11‑digit student ID. Every attempt is recorded, and a returning student is told it's their 2nd, 3rd… attempt. |
 | 🔀 **Different every time** | Question order and answer positions are shuffled on each attempt. |
 | ⏱️ **Timer per question** | 30 s for True/False, 45 s for MCQ, 90 s for code and problems. |
@@ -50,31 +50,31 @@
 
 | Lecture | Topic | Qs |
 | :---: | --- | :---: |
-| L1 | Introduction to expert systems | 33 |
+| L1 | Introduction to expert systems | 31 |
 | L2 | Propositional and first‑order logic | 33 |
-| L3 | Predicate logic and inference | 30 |
+| L3 | Predicate logic and inference | 29 |
 | L4 | Knowledge representation and semantic nets | 21 |
 | L5 | Production rules and inference | 16 |
 | L6 | Forward and backward chaining | 18 |
 | L7 | Case‑Based Reasoning | 16 |
 | L8 | Expert system shell | 16 |
-| | **Total** | **183** |
+| | **Total** | **180** |
 
 **Sections exam**
 
 | Section | Topic | Qs |
 | :---: | --- | :---: |
 | S1 | Prolog basics: facts, rules, queries | 18 |
-| S2 | Propositional logic and truth tables | 30 |
+| S2 | Propositional logic and truth tables | 28 |
 | S3 | Predicate logic (∀, ∃, negation) | 25 |
 | S4 | Clausal form, CNF and Skolemization | 22 |
 | S5 | Knowledge representation, backtracking and cut | 28 |
 | S6 | Rule‑based systems and Prolog lists | 27 |
-| S7 | Production systems, forward and backward chaining | 24 |
+| S7 | Production systems, forward and backward chaining | 22 |
 | S8 | Case‑Based Reasoning | 17 |
 | S9 | Expert system shell and architecture | 39 |
-| S10 | Prolog review: recursion, lists, cut | 25 |
-| | **Total** | **255** |
+| S10 | Prolog review: recursion, lists, cut | 24 |
+| | **Total** | **250** |
 
 ## 📸 Screenshots
 
