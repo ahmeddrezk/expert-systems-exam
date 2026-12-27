@@ -3,6 +3,7 @@
   var CFG = window.ES_CONFIG || {};
   var TIMERS = CFG.TIMERS || { tf: 30, mcq: 45, code: 90 };
   var STATE_KEY = "es_state_v1";
+  var PRACTICE_KEY = "es_practice_v1";
   var HISTORY_KEY = "es_history_v1";
   var QUEUE_KEY = "es_queue_v1";
   var SECTION_NAMES = {
@@ -63,7 +64,8 @@
   function unitLabel(n) { return EX.unit + n + " · " + EX.names[n]; }
   function isRight(q, c) { return c !== null && c !== undefined && (Array.isArray(q.answer) ? q.answer.indexOf(c) > -1 : c === q.answer); }
   function rightText(q) { return (Array.isArray(q.answer) ? q.answer : [q.answer]).map(function (i) { return q.options[i]; }).join("  /  "); }
-  var state = null;   // current attempt
+  var state = null;   // current attempt (exam or practice)
+  function SK() { return state && state.practice ? PRACTICE_KEY : STATE_KEY; }
   var tick = null;
 
   // ---------- theme ----------
@@ -154,7 +156,10 @@
     // swap repeats for unseen questions from any part of the bank
     var spare = shuffle(BANK.filter(function (q) { return seen.indexOf(q.id) < 0 && chosen.indexOf(q) < 0; }));
     chosen = chosen.map(function (q) { return seen.indexOf(q.id) > -1 && spare.length ? spare.pop() : q; });
-    return shuffle(chosen).map(function (q) {
+    return shuffle(chosen).map(function (q) { return { id: q.id, order: makeOrder(q) }; });
+  }
+  function makeOrder(q) {
+    {
       var idx = q.options.map(function (_, i) { return i; });
       if (q.type !== "tf") {
         // keep "All of the above" / "none of the answers" as last option
@@ -162,8 +167,8 @@
         var free = shuffle(idx.filter(function (i) { return fixed.indexOf(i) < 0; }));
         idx = free.concat(fixed);
       }
-      return { id: q.id, order: idx };
-    });
+      return idx;
+    }
   }
   function bankQ(id) { for (var i = 0; i < BANK.length; i++) if (BANK[i].id === id) return BANK[i]; }
   function estMinutes(list) {
@@ -301,12 +306,12 @@
       list: list, cur: 0, answers: {}, score: 0, started: Date.now(), tabSwitches: 0,
       qStart: null, phase: "answer", finished: false
     };
-    save(STATE_KEY, state);
+    save(SK(), state);
     setupWatermark(); show("quiz"); renderQuestion(false);
   });
 
   function setupWatermark() {
-    var w = $("watermark"), txt = state.name + " · " + state.id, html = "";
+    var w = $("watermark"), txt = state.practice ? "Expert Systems · تدريب" : state.name + " · " + state.id, html = "";
     for (var i = 0; i < 40; i++) html += "<span>" + txt.replace(/</g, "") + "</span>";
     w.innerHTML = html;
   }
@@ -315,9 +320,16 @@
   function renderQuestion(resuming) {
     clearInterval(tick);
     var item = state.list[state.cur], q = bankQ(item.id), total = state.list.length;
-    $("qNum").textContent = state.cur + 1; $("qTotal").textContent = total;
+    if (state.practice) {
+      $("qNum").textContent = state.score; $("qTotal").textContent = state.total; $("qLabel").textContent = "اتحل";
+      $("progressBar").style.width = (state.score / state.total * 100) + "%";
+    } else {
+      $("qNum").textContent = state.cur + 1; $("qTotal").textContent = total; $("qLabel").textContent = "سؤال";
+      $("progressBar").style.width = (state.cur / total * 100) + "%";
+    }
     $("liveScore").textContent = state.score;
-    $("progressBar").style.width = (state.cur / total * 100) + "%";
+    $("exitPractice").classList.toggle("hidden", !state.practice);
+    $("qhScore").classList.toggle("hidden", !!state.practice);
     $("qSection").textContent = unitLabel(q.s);
     $("qType").textContent = TYPE_NAMES[q.type];
     $("qText").textContent = q.q;
@@ -339,8 +351,9 @@
     var limit = TIMERS[q.type] || 45;
     if (!resuming || !state.qStart || state.phase !== "answer") { state.qStart = Date.now(); state.phase = "answer"; }
     if (state.phase === "answer" && state.answers[item.id]) state.phase = "review";
-    save(STATE_KEY, state);
+    save(SK(), state);
     if (state.phase === "review") { showFeedback(); return; }
+    if (state.practice) { $("timerText").textContent = "∞"; $("timer").className = "timer free"; $("timerRing").style.strokeDashoffset = 0; return; }
     startTimer(limit);
   }
 
@@ -371,8 +384,13 @@
     var correct = isRight(q, choice);
     state.answers[item.id] = { c: choice, ok: correct, t: Math.round((Date.now() - state.qStart) / 1000) };
     if (correct) state.score++;
+    if (state.practice) {
+      state.tries = (state.tries || 0) + 1;
+      if (correct && state.missed.indexOf(item.id) < 0) state.firstTry++;
+      if (!correct && state.missed.indexOf(item.id) < 0) state.missed.push(item.id);
+    }
     state.phase = "review";
-    save(STATE_KEY, state);
+    save(SK(), state);
     $("liveScore").textContent = state.score;
     if (navigator.vibrate) navigator.vibrate(correct ? 30 : [40, 60, 40]);
     showFeedback();
@@ -401,10 +419,15 @@
   }
 
   $("nextBtn").addEventListener("click", function () {
+    if (state.practice) {
+      var it = state.list[state.cur], pa = state.answers[it.id];
+      if (pa && !pa.ok) { delete state.answers[it.id]; state.list.push({ id: it.id, order: makeOrder(bankQ(it.id)) }); }
+      if (state.cur + 1 >= state.list.length) { practiceDone(); return; }
+    }
     state.cur++;
     state.phase = "answer"; state.qStart = null;
     if (state.cur >= state.list.length) { finishAttempt(state, false); return; }
-    save(STATE_KEY, state);
+    save(SK(), state);
     renderQuestion(false);
   });
 
@@ -424,8 +447,8 @@
 
   // tab switching
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden && state && !state.finished && $("screen-quiz").classList.contains("active")) {
-      state.tabSwitches++; save(STATE_KEY, state);
+    if (document.hidden && state && !state.practice && !state.finished && $("screen-quiz").classList.contains("active")) {
+      state.tabSwitches++; save(SK(), state);
       setTimeout(function () { toast("⚠️ خرجت من الصفحة (" + state.tabSwitches + " مرة) — دا بيتسجل", true); }, 300);
     }
   });
@@ -528,6 +551,79 @@
     $("inId").value = localStorage.getItem("es_last_id") || "";
     show("home");
   });
+
+  // ---------- practice (no timer, no sheet) ----------
+  var pMode = "lec";
+  function unitsOf(m) {
+    var c = {}; BANKS[m].forEach(function (q) { c[q.s] = (c[q.s] || 0) + 1; });
+    return Object.keys(c).sort(function (a, b) { return a - b; }).map(function (k) { return { s: +k, n: c[k] }; });
+  }
+  function renderPractice() {
+    document.querySelectorAll("[data-pmode]").forEach(function (b) { b.classList.toggle("on", b.dataset.pmode === pMode); });
+    var box = $("pUnits"); box.innerHTML = "";
+    var ex = EXAMS[pMode], all = document.createElement("button");
+    all.type = "button"; all.className = "unit all";
+    all.innerHTML = "<b>كل " + ex.ar + "</b><span>" + BANKS[pMode].length + " سؤال</span>";
+    all.addEventListener("click", function () { startPractice(pMode, 0); });
+    box.appendChild(all);
+    unitsOf(pMode).forEach(function (u) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "unit";
+      b.innerHTML = '<b dir="ltr"></b><span></span>';
+      b.querySelector("b").textContent = ex.unit + u.s + " · " + ex.names[u.s];
+      b.querySelector("span").textContent = u.n + " سؤال";
+      b.addEventListener("click", function () { startPractice(pMode, u.s); });
+      box.appendChild(b);
+    });
+    var sv = load(PRACTICE_KEY, null);
+    if (sv && sv.list) {
+      var pex = EXAMS[sv.mode];
+      $("pResumeInfo").textContent = (sv.unit ? pex.unit + sv.unit + " · " + pex.names[sv.unit] : "كل " + pex.ar) + " — اتحل " + sv.score + " من " + sv.total;
+      $("pResume").classList.remove("hidden");
+    } else $("pResume").classList.add("hidden");
+  }
+  function startPractice(m, unit) {
+    setMode(m);
+    var qs = shuffle(BANK.filter(function (q) { return !unit || q.s === unit; }).slice());
+    state = {
+      practice: true, mode: m, unit: unit, total: qs.length, name: "تدريب", id: "",
+      list: qs.map(function (q) { return { id: q.id, order: makeOrder(q) }; }),
+      cur: 0, answers: {}, score: 0, firstTry: 0, missed: [], tries: 0, phase: "answer", qStart: null, started: Date.now()
+    };
+    save(PRACTICE_KEY, state);
+    setupWatermark(); show("quiz"); renderQuestion(false);
+  }
+  function practiceDone() {
+    clearInterval(tick);
+    var s = state; localStorage.removeItem(PRACTICE_KEY);
+    var ex = EXAMS[s.mode];
+    $("pdTitle").textContent = "خلّصت التدريب 🎉";
+    $("pdUnit").textContent = s.unit ? ex.unit + s.unit + " · " + ex.names[s.unit] : "كل " + ex.ar;
+    $("pdUnit").dir = s.unit ? "ltr" : "rtl";
+    $("pdTotal").textContent = s.total;
+    $("pdFirst").textContent = s.firstTry;
+    $("pdRetry").textContent = s.missed.length;
+    $("pdTip").textContent = s.missed.length
+      ? "الأسئلة اللي غلطت فيها رجعتلك لحد ما حليتها صح. لو عايز تتأكد إنك فاكرها، ابدأ تدريب جديد على نفس الجزء."
+      : "ما شاء الله! حليت كل الأسئلة صح من أول مرة.";
+    state = null;
+    show("pdone");
+  }
+  $("practiceBtn").addEventListener("click", function () { renderPractice(); show("practice"); });
+  document.querySelectorAll("[data-pmode]").forEach(function (b) {
+    b.addEventListener("click", function () { pMode = b.dataset.pmode; renderPractice(); });
+  });
+  $("pBack").addEventListener("click", function () { show("home"); });
+  $("pResumeBtn").addEventListener("click", function () {
+    state = load(PRACTICE_KEY, null); setMode(state.mode);
+    setupWatermark(); show("quiz"); renderQuestion(true);
+  });
+  $("pDiscardBtn").addEventListener("click", function () { localStorage.removeItem(PRACTICE_KEY); renderPractice(); });
+  $("exitPractice").addEventListener("click", function () {
+    clearInterval(tick); save(PRACTICE_KEY, state); state = null; renderPractice(); show("practice");
+    toast("تقدمك اتحفظ. تقدر تكمّل في أي وقت.");
+  });
+  $("pdAgain").addEventListener("click", function () { renderPractice(); show("practice"); });
+  $("pdHome").addEventListener("click", function () { show("home"); });
 
   // confetti
   function confetti() {

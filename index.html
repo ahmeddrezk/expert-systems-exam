@@ -59,6 +59,12 @@
           <span class="pill"><span id="perSec">60</span> سؤال · ~<span id="timeSec">60</span> دقيقة</span></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
+      <button class="tile practice" type="button" id="practiceBtn">
+        <span class="t-ic prc">🌙</span>
+        <span class="t-body"><b>تدريب ليلة الامتحان</b><small>حل كل الأسئلة براحتك من غير وقت، واللي تغلط فيه بيرجعلك تاني</small>
+          <span class="pill">من غير وقت · مش بيتسجل</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </button>
       <a class="drive" id="driveBtn" target="_blank" rel="noopener" href="#">
         <span class="d-ic">📁</span>
         <span class="t-body"><b>ملفات المادة</b><small>كل المحاضرات والسكاشن على Google Drive</small></span>
@@ -74,6 +80,46 @@
           <button class="btn primary" id="resumeBtn">كمّل من مكانك</button>
           <button class="btn ghost" id="discardBtn">ابدأ من جديد</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE: choose part -->
+  <section id="screen-practice" class="screen">
+    <div class="card">
+      <h2>تدريب ليلة الامتحان</h2>
+      <p class="muted">اختار المحاضرات أو السكاشن، وبعدين الجزء اللي هتتدرب عليه. مفيش وقت، والإجابة والشرح بيظهروا بعد كل سؤال، وأي سؤال تغلط فيه بيرجعلك في الآخر لحد ما تحله صح. الدرجة مش بتتسجل.</p>
+      <div id="pResume" class="resume hidden">
+        <div>عندك تدريب مكملتهوش: <b id="pResumeInfo"></b></div>
+        <div class="row">
+          <button class="btn primary" id="pResumeBtn" type="button">كمّل من مكانك</button>
+          <button class="btn ghost" id="pDiscardBtn" type="button">امسحه</button>
+        </div>
+      </div>
+      <div class="seg" role="tablist">
+        <button type="button" data-pmode="lec" class="on">المحاضرات</button>
+        <button type="button" data-pmode="sec">السكاشن</button>
+      </div>
+      <div class="units" id="pUnits"></div>
+      <div class="row"><button class="btn ghost" id="pBack" type="button">رجوع للصفحة الأولى</button></div>
+    </div>
+  </section>
+
+  <!-- PRACTICE DONE -->
+  <section id="screen-pdone" class="screen">
+    <div class="card pdone">
+      <div class="pd-ic">🎯</div>
+      <h2 id="pdTitle">خلّصت التدريب</h2>
+      <p class="muted" id="pdUnit"></p>
+      <div class="res-grid three">
+        <div><span>عدد الأسئلة</span><b id="pdTotal">0</b></div>
+        <div><span>صح من أول مرة</span><b class="ok" id="pdFirst">0</b></div>
+        <div><span>رجعتلك تاني</span><b class="bad" id="pdRetry">0</b></div>
+      </div>
+      <div class="tip" id="pdTip"></div>
+      <div class="row wrap">
+        <button class="btn ghost" id="pdHome" type="button">الصفحة الأولى</button>
+        <button class="btn primary" id="pdAgain" type="button">تدريب جديد</button>
       </div>
     </div>
   </section>
@@ -136,8 +182,9 @@
   <section id="screen-quiz" class="screen">
     <div class="quiz-head card slim">
       <div class="qh-top">
-        <div class="qh-count"><span>سؤال</span> <b id="qNum">1</b> <span>من</span> <b id="qTotal">60</b></div>
-        <div class="qh-score" title="الدرجة لحد دلوقتي"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b id="liveScore">0</b></div>
+        <div class="qh-count"><span id="qLabel">سؤال</span> <b id="qNum">1</b> <span>من</span> <b id="qTotal">60</b></div>
+        <button class="btn ghost exit-p hidden" id="exitPractice" type="button">خروج وحفظ</button>
+        <div class="qh-score" id="qhScore" title="الدرجة لحد دلوقتي"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg><b id="liveScore">0</b></div>
         <div class="timer" id="timer">
           <svg viewBox="0 0 44 44"><circle class="t-bg" cx="22" cy="22" r="19"/><circle class="t-fg" id="timerRing" cx="22" cy="22" r="19"/></svg>
           <b id="timerText">45</b>
