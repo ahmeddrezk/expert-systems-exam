@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Expert Systems Exam | Eng. Ahmed Rezk</title>
 <meta name="description" content="امتحان مراجعة شامل لمادة نظم خبيرة: المحاضرات والسكاشن">
-<meta name="theme-color" content="#1877F2">
+<meta name="theme-color" content="#0F2547">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231877F2'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EES%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="redesign.css">
 <script>
   // Apply saved theme before paint (no flash)
   (function () {
@@ -28,7 +29,7 @@
     <div class="logo">ES</div>
     <div>
       <div class="brand-title">Expert Systems</div>
-      <div class="brand-sub">امتحان مراجعة شامل · محاضرات وسكاشن</div>
+      <div class="brand-sub">Eng. Ahmed Rezk</div>
     </div>
   </div>
   <button id="themeBtn" class="icon-btn" aria-label="تغيير الوضع" title="لايت / دارك">
@@ -41,26 +42,30 @@
 
   <!-- HOME: choose exam -->
   <section id="screen-home" class="screen active">
-    <div class="card hero">
-      <div class="hero-badge">Expert Systems · Final Review</div>
-      <h1>امتحان مراجعة <span class="grad">نظم خبيرة</span></h1>
-      <p class="muted">اختار هتمتحن في إيه. الأسئلة والاختيارات بتتلخبط في كل محاولة.</p>
-      <div class="exam-choices">
-        <button class="exam-choice" type="button" data-exam="lec">
-          <span class="ec-ico">📘</span>
-          <span class="ec-body"><b>امتحان المحاضرات</b><small>الجزء النظري من محاضرات الدكتور (L1–L8) · <span id="perLec">60</span> سؤال من بنك <span id="cntLec">0</span></small></span>
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
-        <button class="exam-choice" type="button" data-exam="sec">
-          <span class="ec-ico">🧪</span>
-          <span class="ec-body"><b>امتحان السكاشن</b><small>Prolog والمسائل وأسئلة السكاشن (S1–S10) · <span id="perSec">60</span> سؤال من بنك <span id="cntSec">0</span></small></span>
-          <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
-        </button>
+    <div class="rule-hero">
+      <h1>امتحان مراجعة نظم خبيرة</h1>
+      <p>اختار الامتحان، وجاوب على 60 سؤال بيتغيروا في كل محاولة.</p>
+      <div class="rule" dir="ltr" aria-hidden="true">
+        <div class="rl"><span class="kw">IF</span><span>studied(<i>you</i>, lectures)</span><span class="ck">✓</span></div>
+        <div class="rl"><span class="kw">AND</span><span>solved(<i>you</i>, sections)</span><span class="ck">✓</span></div>
+        <div class="rl then"><span class="kw">THEN</span><span>pass(<i>you</i>, expert_systems)</span></div>
       </div>
-      <a class="btn ghost drive-btn" id="driveBtn" target="_blank" rel="noopener" href="#">
-        <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span>ملفات المادة كلها (Google Drive)</span>
+    </div>
+
+    <div class="goals">
+      <button class="goal" type="button" data-exam="lec">
+        <span class="g-main"><b>امتحان المحاضرات</b><small>الجزء النظري من المحاضرات الثمانية. <span id="perLec">60</span> سؤال من بنك فيه <span id="cntLec">0</span>.</small></span>
+        <code dir="ltr">?- exam(lectures).</code>
+      </button>
+      <button class="goal" type="button" data-exam="sec">
+        <span class="g-main"><b>امتحان السكاشن</b><small>المسائل وأسئلة Prolog من السكاشن العشرة. <span id="perSec">60</span> سؤال من بنك فيه <span id="cntSec">0</span>.</small></span>
+        <code dir="ltr">?- exam(sections).</code>
+      </button>
+      <a class="goal files" id="driveBtn" target="_blank" rel="noopener" href="#">
+        <span class="g-main"><b>ملفات المادة</b><small>المحاضرات والسكاشن كلها على Google Drive</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>
       </a>
+    </div>
       <div id="resumeBox" class="resume hidden">
         <div>عندك امتحان مكملتهوش. <b id="resumeInfo"></b></div>
         <div class="row">
@@ -68,13 +73,12 @@
           <button class="btn ghost" id="discardBtn">ابدأ من جديد</button>
         </div>
       </div>
-    </div>
   </section>
 
   <!-- LOGIN -->
   <section id="screen-login" class="screen">
     <div class="card hero">
-      <div class="hero-badge" id="examBadge">Sections Exam</div>
+      <div class="hero-badge" id="examBadge" dir="ltr">Sections Exam</div>
       <h1>امتحان <span class="grad" id="examTitle">السكاشن</span></h1>
       <p class="muted">سجّل بياناتك وابدأ. <span id="bankNote"></span>، والأسئلة بتتغير في كل محاولة.</p>
       <div class="stats-row">

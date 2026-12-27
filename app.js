@@ -234,7 +234,7 @@
     $("statUL").textContent = EX.unitsAr;
     $("statT").textContent = "~" + estMinutes(preview);
     $("examTitle").textContent = EX.ar;
-    $("examBadge").textContent = EX.label + " Exam";
+    $("examBadge").textContent = "?- exam(" + EX.label.toLowerCase() + ").";
     $("bankNote").textContent = "من بنك فيه " + BANK.length + " سؤال";
   }
   document.querySelectorAll("[data-exam]").forEach(function (b) {
