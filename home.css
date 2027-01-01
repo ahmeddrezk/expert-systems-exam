@@ -88,3 +88,4 @@
 .modal.danger .btn.primary{background:var(--bad)}
 .modal.danger .btn.primary:hover{background:var(--bad);filter:brightness(.92)}
 .toast.bad{background:var(--bad);color:#fff}
+.socials:empty{display:none}

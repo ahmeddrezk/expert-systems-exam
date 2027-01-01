@@ -22,9 +22,9 @@ window.ES_CONFIG = {
     // فولدر ملفات المادة (زرار في الصفحة الأولى)
     drive: "https://drive.google.com/drive/folders/1bTkRRJEnCdMbRKbnAPcaoAMmpVIo2gKt?usp=sharing",
     facebook: "",
-    linkedin: "https://www.linkedin.com/in/ahmed-rezk-ramadan",
-    github: "https://github.com/ahmeddrezk",
-    whatsapp: "201286686528",
+    linkedin: "",
+    github: "",
+    whatsapp: "",
     telegram: "",
     youtube: "",
     instagram: "",
